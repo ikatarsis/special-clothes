@@ -8,6 +8,7 @@ use App\Controllers\IssuanceController;
 use App\Controllers\ReportController;
 use App\Controllers\WorkshopController;
 use App\Controllers\WorkwearController;
+use App\Controllers\UserController;
 use App\Database\Connection;
 use App\Http\ApiException;
 use PDOException;
@@ -16,6 +17,7 @@ require_once __DIR__ . '/../src/http/ApiException.php';
 require_once __DIR__ . '/../src/database/Connection.php';
 require_once __DIR__ . '/../src/controllers/BaseController.php';
 require_once __DIR__ . '/../src/controllers/AuthController.php';
+require_once __DIR__ . '/../src/controllers/UserController.php';
 require_once __DIR__ . '/../src/controllers/WorkshopController.php';
 require_once __DIR__ . '/../src/controllers/EmployeeController.php';
 require_once __DIR__ . '/../src/controllers/WorkwearController.php';
@@ -94,6 +96,17 @@ try {
         && ($path === '/api/reports/issuances' || $path === '/api/workshops');
     if ($user['role'] !== 'admin' && !$operatorReport) {
         throw new ApiException('Недостаточно прав для доступа к данному разделу.', 403);
+    }
+
+    if (($parts[1] ?? null) === 'users') {
+        if ($method === 'GET' && count($parts) === 2) {
+            respond(200, (new UserController($pdo))->index());
+        }
+        $id = idFromPath($parts);
+        if ($method === 'PUT' && count($parts) === 3 && $id !== null) {
+            respond(200, (new UserController($pdo))->update($id));
+        }
+        throw new ApiException('Маршрут не найден.', 404);
     }
 
     if (($parts[1] ?? null) === 'reports' && ($parts[2] ?? null) === 'issuances' && $method === 'GET') {

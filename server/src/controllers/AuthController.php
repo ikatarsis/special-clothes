@@ -62,9 +62,8 @@ final class AuthController extends BaseController
         }
         $this->forgetToken();
         session_regenerate_id(true);
+        $this->recordLogin((int) $user['id']);
         $_SESSION['user_id'] = (int) $user['id'];
-        $update = $this->pdo->prepare('UPDATE users SET login_count = login_count + 1, last_login_at = CURRENT_TIMESTAMP WHERE id = :id');
-        $update->execute(['id' => $user['id']]);
         if (($body['remember'] ?? false) === true) {
             $this->issueToken((int) $user['id']);
         }
@@ -82,6 +81,7 @@ final class AuthController extends BaseController
                 if ($id !== false) {
                     $this->forgetToken();
                     session_regenerate_id(true);
+                    $this->recordLogin((int) $id);
                     $_SESSION['user_id'] = (int) $id;
                     $this->issueToken((int) $id);
                 }
@@ -92,7 +92,31 @@ final class AuthController extends BaseController
         }
         $statement = $this->pdo->prepare("SELECT id, name, login, email, role FROM users WHERE id = :id AND status = 'active'");
         $statement->execute(['id' => $_SESSION['user_id']]);
-        return $statement->fetch() ?: null;
+        $user = $statement->fetch();
+        if (!$user) {
+            return null;
+        }
+        $user['loginCount'] = $_SESSION['login_count'] ?? null;
+        $user['previousLoginAt'] = $_SESSION['previous_login_at'] ?? null;
+        return $user;
+    }
+
+    private function recordLogin(int $userId): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare('SELECT login_count, last_login_at FROM users WHERE id = :id FOR UPDATE');
+            $statement->execute(['id' => $userId]);
+            $previous = $statement->fetch();
+            $update = $this->pdo->prepare('UPDATE users SET login_count = login_count + 1, last_login_at = CURRENT_TIMESTAMP WHERE id = :id');
+            $update->execute(['id' => $userId]);
+            $this->pdo->commit();
+            $_SESSION['login_count'] = (int) $previous['login_count'] + 1;
+            $_SESSION['previous_login_at'] = $previous['last_login_at'];
+        } catch (\Throwable $exception) {
+            $this->pdo->rollBack();
+            throw $exception;
+        }
     }
 
     public function logout(): void

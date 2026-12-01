@@ -10,6 +10,7 @@ import { WorkshopsPage } from '@/pages/workshops'
 import { WorkwearPage } from '@/pages/workwear'
 import { AuthPage } from '@/pages/auth/AuthPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { UsersPage } from '@/pages/users/UsersPage'
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
           { path: 'employees', element: <EmployeesPage /> },
           { path: 'workwear', element: <WorkwearPage /> },
           { path: 'issuances', element: <IssuancesPage /> },
+          { path: 'users', element: <UsersPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

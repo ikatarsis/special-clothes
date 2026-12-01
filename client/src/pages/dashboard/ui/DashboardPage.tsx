@@ -18,6 +18,25 @@ export const DashboardPage = () => {
       <p className="text-muted-foreground text-lg">
         Система для учёта сотрудников, спецодежды и её выдачи.
       </p>
+      {user?.role === 'operator' && (
+        <div className="space-y-2 rounded-xl border bg-white p-5">
+          <p className="font-semibold">Режим оператора активен</p>
+          {user.loginCount === 1 ? (
+            <p>Добро пожаловать!</p>
+          ) : (
+            user.loginCount !== null && (
+              <>
+                <p>Вы зашли {user.loginCount} раз.</p>
+                {user.previousLoginAt && (
+                  <p>
+                    Последнее посещение: {new Date(user.previousLoginAt).toLocaleString('ru-RU')}
+                  </p>
+                )}
+              </>
+            )
+          )}
+        </div>
+      )}
       {user ? (
         <Button asChild>
           <Link to="/reports">Перейти к ведомости</Link>

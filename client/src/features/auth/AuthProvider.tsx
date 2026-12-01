@@ -8,6 +8,8 @@ export type User = {
   login: string
   email: string
   role: 'admin' | 'operator' | 'guest'
+  loginCount: number | null
+  previousLoginAt: string | null
 }
 type AuthContextValue = {
   user: User | null
