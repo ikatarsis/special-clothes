@@ -5,4 +5,5 @@ export const navigationItems = [
   { to: '/workwear', label: 'Спецодежда' },
   { to: '/issuances', label: 'Выдачи' },
   { to: '/reports', label: 'Отчёты' },
+  { to: '/users', label: 'Пользователи' },
 ] as const

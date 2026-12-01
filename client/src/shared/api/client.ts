@@ -5,17 +5,18 @@ type ApiErrorResponse = {
 }
 
 export class ApiError extends Error {
-  public constructor(
-    message: string,
-    public readonly status: number,
-  ) {
+  public readonly status: number
+
+  public constructor(message: string, status: number) {
     super(message)
+    this.status = status
   }
 }
 
 export const request = async <T>(path: string, options: RequestInit = {}): Promise<T> => {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...options.headers,

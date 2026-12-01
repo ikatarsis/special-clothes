@@ -137,7 +137,7 @@ export const CreateIssuanceDialog = ({ onCreated }: CreateIssuanceDialogProps) =
                 min="0"
                 step="0.01"
                 type="number"
-                {...form.register('discountPercent')}
+                {...form.register('discountPercent', { valueAsNumber: true })}
               />
               {form.formState.errors.discountPercent ? (
                 <p className="text-destructive m-0 text-sm">

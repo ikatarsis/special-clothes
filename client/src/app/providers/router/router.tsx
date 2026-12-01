@@ -8,17 +8,28 @@ import { NotFoundPage } from '@/pages/not-found'
 import { ReportsPage } from '@/pages/reports'
 import { WorkshopsPage } from '@/pages/workshops'
 import { WorkwearPage } from '@/pages/workwear'
+import { AuthPage } from '@/pages/auth/AuthPage'
+import { RequireAuth } from '@/features/auth/RequireAuth'
+import { UsersPage } from '@/pages/users/UsersPage'
 
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'workshops', element: <WorkshopsPage /> },
-      { path: 'employees', element: <EmployeesPage /> },
-      { path: 'workwear', element: <WorkwearPage /> },
-      { path: 'issuances', element: <IssuancesPage /> },
-      { path: 'reports', element: <ReportsPage /> },
+      { path: 'login', element: <AuthPage key="login" mode="login" /> },
+      { path: 'register', element: <AuthPage key="register" mode="register" /> },
+      { element: <RequireAuth />, children: [{ path: 'reports', element: <ReportsPage /> }] },
+      {
+        element: <RequireAuth adminOnly />,
+        children: [
+          { path: 'workshops', element: <WorkshopsPage /> },
+          { path: 'employees', element: <EmployeesPage /> },
+          { path: 'workwear', element: <WorkwearPage /> },
+          { path: 'issuances', element: <IssuancesPage /> },
+          { path: 'users', element: <UsersPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

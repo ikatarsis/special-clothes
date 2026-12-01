@@ -8,12 +8,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 
 import { useReportsPage } from '../hooks/useReportsPage'
+import { useAuth } from '@/features/auth/AuthProvider'
 
 export const ReportsPage = () => {
   const page = useReportsPage()
+  const { user } = useAuth()
 
   return (
     <section className="space-y-6">
+      {user?.role === 'operator' && (
+        <p className="text-primary font-semibold">Режим оператора активен</p>
+      )}
       <div>
         <p className="text-primary text-sm font-medium">Аналитика</p>
         <h1 className="text-primary mt-1 text-3xl font-semibold tracking-tight">Отчёты</h1>
