@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\EmployeeController;
+use App\Controllers\AuthController;
 use App\Controllers\IssuanceController;
 use App\Controllers\ReportController;
 use App\Controllers\WorkshopController;
@@ -14,6 +15,7 @@ use PDOException;
 require_once __DIR__ . '/../src/http/ApiException.php';
 require_once __DIR__ . '/../src/database/Connection.php';
 require_once __DIR__ . '/../src/controllers/BaseController.php';
+require_once __DIR__ . '/../src/controllers/AuthController.php';
 require_once __DIR__ . '/../src/controllers/WorkshopController.php';
 require_once __DIR__ . '/../src/controllers/EmployeeController.php';
 require_once __DIR__ . '/../src/controllers/WorkwearController.php';
@@ -22,6 +24,7 @@ require_once __DIR__ . '/../src/controllers/ReportController.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: http://localhost:5173');
+header('Access-Control-Allow-Credentials: true');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
@@ -29,6 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+session_start();
 
 function respond(int $status, mixed $data = null): never
 {
@@ -64,6 +70,31 @@ try {
     }
 
     $pdo = Connection::create();
+
+    $auth = new AuthController($pdo);
+    if ($path === '/api/auth/register' && $method === 'POST') {
+        respond(201, $auth->register());
+    }
+    if ($path === '/api/auth/login' && $method === 'POST') {
+        respond(200, $auth->login());
+    }
+    if ($path === '/api/auth/me' && $method === 'GET') {
+        respond(200, ['user' => $auth->currentUser()]);
+    }
+    if ($path === '/api/auth/logout' && $method === 'POST') {
+        $auth->logout();
+        respond(204);
+    }
+
+    $user = $auth->currentUser();
+    if ($user === null) {
+        throw new ApiException('Необходимо войти в систему.', 401);
+    }
+    $operatorReport = $user['role'] === 'operator' && $method === 'GET'
+        && ($path === '/api/reports/issuances' || $path === '/api/workshops');
+    if ($user['role'] !== 'admin' && !$operatorReport) {
+        throw new ApiException('Недостаточно прав для доступа к данному разделу.', 403);
+    }
 
     if (($parts[1] ?? null) === 'reports' && ($parts[2] ?? null) === 'issuances' && $method === 'GET') {
         respond(200, (new ReportController($pdo))->issuances($_GET));
