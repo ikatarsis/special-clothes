@@ -8,10 +8,10 @@ import { createIssuance } from '@/entities/issuance'
 import { getWorkwear, type Workwear } from '@/entities/workwear'
 
 const issuanceSchema = z.object({
-  employeeId: z.coerce.number().int().positive('Выберите сотрудника.'),
-  workwearId: z.coerce.number().int().positive('Выберите вид спецодежды.'),
+  employeeId: z.number().int().positive('Выберите сотрудника.'),
+  workwearId: z.number().int().positive('Выберите вид спецодежды.'),
   issuedOn: z.string().min(1, 'Укажите дату выдачи.'),
-  discountPercent: z.coerce
+  discountPercent: z
     .number()
     .min(0, 'Скидка не может быть меньше 0%.')
     .max(100, 'Скидка не может быть больше 100%.'),

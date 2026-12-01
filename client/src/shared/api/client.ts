@@ -5,11 +5,11 @@ type ApiErrorResponse = {
 }
 
 export class ApiError extends Error {
-  public constructor(
-    message: string,
-    public readonly status: number,
-  ) {
+  public readonly status: number
+
+  public constructor(message: string, status: number) {
     super(message)
+    this.status = status
   }
 }
 
